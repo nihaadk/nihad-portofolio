@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="cap">
+      <rect x="0" y="14" width="64" height="36" />
+    </clipPath>
+  </defs>
+  <rect width="64" height="64" fill="#1a130e" />
+  <path
+    d="M15 54 V10 L37 54 V10"
+    fill="none"
+    stroke="#e4d5c5"
+    stroke-width="11"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+    clip-path="url(#cap)"
+  />
+  <rect x="45" y="40" width="10" height="10" fill="#c38f6e" />
+</svg>

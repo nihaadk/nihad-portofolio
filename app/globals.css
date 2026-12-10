@@ -1,29 +1,161 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/*
+  Three colours only, from the "Very Muted Earth" palette: a dark brown background
+  (derived from Autumn Brown), Ivory Silk text and Tender Brown as the accent.
+  Dark only: dark background, light text, accent for emphasis.
+  Every other shade is one of these three with transparency.
+*/
+:root {
+  --bg: #1a130e;
+  --fg: #e4d5c5;
+  --accent: #c38f6e;
+  color-scheme: dark;
+}
+
+:root {
+  --muted: color-mix(in oklab, var(--fg) 64%, transparent);
+  --line: color-mix(in oklab, var(--fg) 12%, transparent);
+  --surface: color-mix(in oklab, var(--fg) 4%, var(--bg));
+  --surface-2: color-mix(in oklab, var(--fg) 8%, var(--bg));
+  --sketch: color-mix(in oklab, var(--fg) 55%, transparent);
+}
+
+@theme {
+  --font-*: initial;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-display: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-sketch: var(--sketch);
+
+  /* the code windows are always dark, in both themes */
+  --color-night: #1a130e;
+}
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 20px;
+  width: 100%;
+  max-width: 1320px;
+}
 
 @layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--line);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+
   body {
-    @apply font-primary bg-primary text-white leading-loose;
+    @apply bg-bg font-sans text-fg antialiased;
+    overflow-x: clip;
+    line-height: 1.6;
+    background-image:
+      radial-gradient(
+        60rem 40rem at 85% -10%,
+        color-mix(in oklab, var(--accent) 22%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(
+        to right,
+        color-mix(in oklab, var(--fg) 4%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--fg) 4%, transparent) 1px,
+        transparent 1px
+      );
+    background-size:
+      100% 100%,
+      88px 88px,
+      88px 88px;
+    background-repeat: no-repeat, repeat, repeat;
+    transition:
+      background-color 0.4s ease,
+      color 0.4s ease;
   }
 
-  .h1 {
-    @apply text-[48px] xl:text-[80px] leading-[1.1] font-semibold;
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
   }
 
-  .h2 {
-    @apply text-[36px] xl:text-[48px] leading-[1.1] font-semibold;
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Before GSAP takes over, sketch targets stay hidden (class set by an inline script). */
+  .sk-js [data-sketch],
+  .sk-js .sk-group,
+  .sk-js .kw-draw {
+    visibility: hidden;
+    opacity: 0;
   }
 
-  .h3 {
-    @apply text-[20px] xl:text-[24px] leading-[1.1] font-semibold;
+  /* above the fold (hero) the content is never hidden: it is the LCP element */
+  .sk-js [data-sketch-mode='load'] [data-sketch] {
+    visibility: visible;
+    opacity: 1;
   }
 
-  .text-outline {
-    -webkit-text-stroke: 3px #ffffff;
+  /* the custom cursor replaces the native one (class set by CustomCursor) */
+  .has-cursor,
+  .has-cursor * {
+    cursor: none !important;
   }
 
-  .text-outline-hover {
-    -webkit-text-stroke: 3px #c6ff00;
+  .card {
+    @apply border border-line bg-surface transition-colors duration-300;
+  }
+
+  .card-hover:hover {
+    border-color: var(--accent);
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.15em] transition-all duration-300;
+  }
+
+  .btn-accent {
+    @apply border border-accent bg-accent text-bg hover:bg-transparent hover:text-accent;
+  }
+
+  .btn-ghost {
+    @apply border border-line text-fg hover:border-accent hover:text-accent;
+  }
+
+  .eyebrow {
+    @apply font-mono text-xs uppercase tracking-[0.2em] text-muted;
+  }
+}
+
+/* horizontal scrollers that are controlled by their own buttons */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

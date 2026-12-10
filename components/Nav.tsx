@@ -1,26 +1,36 @@
 'use client';
 
-import { LINKS } from '@/utils/nav.util';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { NAV_LINKS, NAV_SECTION_IDS } from '@/content/navigation';
+import { useActiveSection } from '@/hooks/useActiveSection';
+import { cn } from '@/lib/utils';
 
-const Nav = () => {
-  const pathname: string = usePathname();
+export default function Nav() {
+  const active = useActiveSection(NAV_SECTION_IDS);
   return (
-    <nav className="flex gap-8">
-      {LINKS.map((link, index) => (
-        <Link
-          key={index}
-          href={link.path}
-          className={`${
-            link.path === pathname && 'text-accent border-b-2 border-accent'
-          } capitalize font-medium hover:text-accent transition-all`}
-        >
-          {link.name}
-        </Link>
-      ))}
+    <nav aria-label="Main" className="flex items-center gap-1">
+      {NAV_LINKS.map(link => {
+        const isActive = active === link.id;
+        return (
+          <a
+            key={link.id}
+            href={`#${link.id}`}
+            aria-current={isActive ? 'true' : undefined}
+            className={cn(
+              'relative px-3.5 py-2 text-sm capitalize text-muted transition-colors hover:text-fg',
+              isActive && 'text-fg',
+            )}
+          >
+            {link.name}
+            <span
+              aria-hidden="true"
+              className={cn(
+                'absolute inset-x-0 -bottom-[17px] mx-auto h-0.5 w-6 bg-accent transition-opacity',
+                isActive ? 'opacity-100' : 'opacity-0',
+              )}
+            />
+          </a>
+        );
+      })}
     </nav>
   );
-};
-
-export default Nav;
+}
