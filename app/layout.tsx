@@ -3,13 +3,9 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import CustomCursor from '@/components/CustomCursor';
 import Header from '@/components/Header';
-import {
-  SITE_DESCRIPTION,
-  SITE_NAME,
-  SITE_TITLE,
-  SITE_URL,
-  SOCIAL_PROFILES,
-} from '@/lib/site';
+import { MAILTO, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/content/site';
+import { SOCIAL_PROFILES } from '@/content/socials';
+import { COLORS } from '@/lib/theme';
 
 const sans = Geist({
   subsets: ['latin', 'latin-ext'],
@@ -22,7 +18,7 @@ const mono = Geist_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: '#1a130e',
+  themeColor: COLORS.bg,
   colorScheme: 'dark',
 };
 
@@ -94,7 +90,7 @@ const jsonLd = {
       familyName: 'Kerić',
       url: SITE_URL,
       image: `${SITE_URL}/assets/me.webp`,
-      email: 'mailto:nihadkeric@gmail.com',
+      email: MAILTO,
       jobTitle: 'Software Engineer',
       description: SITE_DESCRIPTION,
       nationality: { '@type': 'Country', name: 'Slovenia' },

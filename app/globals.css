@@ -151,3 +151,11 @@
     @apply font-mono text-xs uppercase tracking-[0.2em] text-muted;
   }
 }
+
+/* horizontal scrollers that are controlled by their own buttons */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

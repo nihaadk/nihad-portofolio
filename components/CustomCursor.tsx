@@ -1,22 +1,23 @@
 'use client';
 
 import { useRef } from 'react';
-import { gsap, useGSAP } from '@/lib/gsap';
+import { useMotion } from '@/hooks/useMotion';
+import { gsap, MOTION_OK } from '@/lib/gsap';
+import { COLORS } from '@/lib/theme';
 
 const INTERACTIVE = 'a, button, [role="button"], label, summary';
 
 /*
   Angular custom cursor: a light square that sits exactly on the pointer and a
-  violet frame that trails behind. Over links and buttons the frame turns into
+  accent frame that trails behind. Over links and buttons the frame turns into
   a larger light diamond. Only for mouse users without reduced motion.
 */
 export default function CustomCursor() {
   const dot = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
 
-  useGSAP(() => {
-    const mm = gsap.matchMedia();
-    mm.add('(pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+  useMotion(
+    () => {
       const root = document.documentElement;
       root.classList.add('has-cursor');
       gsap.set([dot.current, frame.current], { xPercent: -50, yPercent: -50, autoAlpha: 0 });
@@ -48,7 +49,7 @@ export default function CustomCursor() {
         gsap.to(frame.current, {
           scale: hovering ? 1.6 : 1,
           rotate: hovering ? 45 : 0,
-          borderColor: hovering ? '#e4d5c5' : '#c38f6e',
+          borderColor: hovering ? COLORS.fg : COLORS.accent,
           duration: 0.3,
           ease: 'power3.out',
         });
@@ -77,8 +78,9 @@ export default function CustomCursor() {
         window.removeEventListener('pointerup', up);
         document.documentElement.removeEventListener('pointerleave', leave);
       };
-    });
-  });
+    },
+    { query: `(pointer: fine) and ${MOTION_OK}` },
+  );
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[100]">

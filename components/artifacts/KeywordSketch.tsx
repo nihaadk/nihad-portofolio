@@ -1,15 +1,17 @@
 'use client';
 
-import { useId, useRef } from 'react';
-import { gsap, MOTION_OK, useGSAP } from '@/lib/gsap';
+import { useRef } from 'react';
+import { useMotion } from '@/hooks/useMotion';
+import { useSvgId } from '@/hooks/useSvgId';
+import { gsap } from '@/lib/gsap';
+import { cn } from '@/lib/utils';
+import type { Glyph, KeywordSketchProps } from '@/types';
 
 /*
   "UI / UX / AI" drawn like a type construction sheet: guide lines and
-  construction circles first, then the monoline letters, then the vertex nodes.
+  construction circles first, then the monoline letters.
   Letters live on a 140-unit cap height; every letter is built from lines and arcs.
 */
-
-type Glyph = { d: string; accent?: boolean };
 
 const GLYPHS: Glyph[] = [
   // UI
@@ -44,100 +46,64 @@ const CIRCLES = [
   { cx: 340, cy: 90 },
 ];
 
-// vertices of the letters, drawn as small square nodes
-const NODES: [number, number][] = [
-  [0, 0],
-  [100, 0],
-  [140, 0],
-  [140, 140],
-  [290, 0],
-  [390, 0],
-  [420, 0],
-  [520, 0],
-  [470, 70],
-  [420, 140],
-  [520, 140],
-  [660, 140],
-  [710, 0],
-  [760, 140],
-  [681.4, 80],
-  [738.6, 80],
-  [800, 0],
-  [800, 140],
-];
-
-export default function KeywordSketch({ className }: { className?: string }) {
+export default function KeywordSketch({ label, className }: KeywordSketchProps) {
   const scope = useRef<SVGSVGElement>(null);
-  const clipId = `kw-clip-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const clipId = useSvgId('kw-clip');
 
-  useGSAP(
+  useMotion(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
-        const tl = gsap.timeline({ delay: 0.5 });
-        tl.set(scope.current, { autoAlpha: 1 })
-          .from('[data-kw="guide"][data-dir="h"]', {
-            scaleX: 0,
-            transformOrigin: '0% 50%',
-            duration: 0.9,
-            stagger: 0.08,
-            ease: 'power2.inOut',
-          })
-          .from(
-            '[data-kw="guide"][data-dir="v"]',
-            {
-              scaleY: 0,
-              transformOrigin: '50% 0%',
-              duration: 0.6,
-              stagger: 0.04,
-              ease: 'power2.out',
-            },
-            '<0.2',
-          )
-          .from(
-            '[data-kw="circle"]',
-            {
-              scale: 0,
-              rotate: -90,
-              transformOrigin: '50% 50%',
-              duration: 0.8,
-              ease: 'power2.out',
-            },
-            '<0.3',
-          )
-          .from(
-            '[data-kw="stroke"]',
-            { drawSVG: 0, duration: 0.9, stagger: 0.12, ease: 'power3.inOut' },
-            '-=0.4',
-          )
-          .from(
-            '[data-kw="node"]',
-            {
-              scale: 0,
-              transformOrigin: '50% 50%',
-              duration: 0.3,
-              stagger: 0.02,
-              ease: 'back.out(3)',
-            },
-            '-=0.6',
-          )
-          .to(
-            '[data-kw="guide"], [data-kw="circle"]',
-            { opacity: 0.35, duration: 0.8 },
-            '-=0.2',
-          );
-
-        // the guides keep breathing slightly with the scroll
-        gsap.to('[data-kw="guides"]', {
-          yPercent: -6,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: scope.current,
-            start: 'top 30%',
-            end: 'bottom top',
-            scrub: true,
+      const tl = gsap.timeline({ delay: 0.5 });
+      tl.set(scope.current, { autoAlpha: 1 })
+        .from('[data-kw="guide"][data-dir="h"]', {
+          scaleX: 0,
+          transformOrigin: '0% 50%',
+          duration: 0.9,
+          stagger: 0.08,
+          ease: 'power2.inOut',
+        })
+        .from(
+          '[data-kw="guide"][data-dir="v"]',
+          {
+            scaleY: 0,
+            transformOrigin: '50% 0%',
+            duration: 0.6,
+            stagger: 0.04,
+            ease: 'power2.out',
           },
-        });
+          '<0.2',
+        )
+        .from(
+          '[data-kw="circle"]',
+          {
+            scale: 0,
+            rotate: -90,
+            transformOrigin: '50% 50%',
+            duration: 0.8,
+            ease: 'power2.out',
+          },
+          '<0.3',
+        )
+        .from(
+          '[data-kw="stroke"]',
+          { drawSVG: 0, duration: 0.9, stagger: 0.12, ease: 'power3.inOut' },
+          '-=0.4',
+        )
+        .to(
+          '[data-kw="guide"], [data-kw="circle"]',
+          { opacity: 0.35, duration: 0.8 },
+          '-=0.2',
+        );
+
+      // the guides keep breathing slightly with the scroll
+      gsap.to('[data-kw="guides"]', {
+        yPercent: -6,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: scope.current,
+          start: 'top 30%',
+          end: 'bottom top',
+          scrub: true,
+        },
       });
     },
     { scope },
@@ -148,8 +114,8 @@ export default function KeywordSketch({ className }: { className?: string }) {
       ref={scope}
       viewBox="-30 -30 870 210"
       role="img"
-      aria-label="UI, UX, AI"
-      className={`kw-draw h-auto w-full overflow-visible ${className ?? ''}`}
+      aria-label={label}
+      className={cn('kw-draw h-auto w-full overflow-visible', className)}
       fill="none"
     >
       <g data-kw="guides" className="text-accent" stroke="currentColor" strokeWidth="1">
@@ -197,12 +163,6 @@ export default function KeywordSketch({ className }: { className?: string }) {
         ))}
         {SLASHES.map(d => (
           <path key={d} d={d} data-kw="stroke" strokeWidth="7" className="stroke-accent" />
-        ))}
-      </g>
-
-      <g className="fill-bg stroke-accent" strokeWidth="2">
-        {NODES.map(([x, y]) => (
-          <rect key={`${x}-${y}`} data-kw="node" x={x - 7} y={y - 7} width="14" height="14" />
         ))}
       </g>
     </svg>

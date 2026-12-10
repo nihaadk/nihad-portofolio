@@ -1,6 +1,10 @@
 import { ImageResponse } from 'next/og';
+import { SITE_TITLE } from '@/content/site';
+import { COLORS } from '@/lib/theme';
 
-export const alt = 'Nihad Kerić - Software Engineer in Zurich';
+const GRID_LINE = `${COLORS.fg}14`;
+
+export const alt = SITE_TITLE;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -14,11 +18,10 @@ export default function OpengraphImage() {
         flexDirection: 'column',
         justifyContent: 'center',
         padding: 80,
-        background: '#1a130e',
-        backgroundImage:
-          'linear-gradient(to right, #1f1633 1px, transparent 1px), linear-gradient(to bottom, #1f1633 1px, transparent 1px)',
+        background: COLORS.bg,
+        backgroundImage: `linear-gradient(to right, ${GRID_LINE} 1px, transparent 1px), linear-gradient(to bottom, ${GRID_LINE} 1px, transparent 1px)`,
         backgroundSize: '40px 40px',
-        color: '#e4d5c5',
+        color: COLORS.fg,
       }}
     >
       <div
@@ -27,17 +30,17 @@ export default function OpengraphImage() {
           alignSelf: 'flex-start',
           fontSize: 32,
           padding: '8px 20px',
-          background: '#c38f6e',
-          color: '#1a130e',
+          background: COLORS.accent,
+          color: COLORS.bg,
         }}
       >
         Software Engineer
       </div>
       <div style={{ fontSize: 140, fontWeight: 900, marginTop: 24, lineHeight: 1 }}>NIHAD</div>
-      <div style={{ fontSize: 140, fontWeight: 900, lineHeight: 1, color: '#c38f6e' }}>
+      <div style={{ fontSize: 140, fontWeight: 900, lineHeight: 1, color: COLORS.accent }}>
         KERIĆ
       </div>
-      <div style={{ fontSize: 34, marginTop: 28, color: '#e4d5c5a3' }}>
+      <div style={{ fontSize: 34, marginTop: 28, color: `${COLORS.fg}a3` }}>
         Software Engineering · UX · Architecture — Zurich
       </div>
     </div>,

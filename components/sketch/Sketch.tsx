@@ -1,26 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { gsap, MOTION_OK, MOTION_REDUCED, useGSAP } from '@/lib/gsap';
-import { noteArrow, seeded, shapePaths, type Rect, type SketchKind } from '@/lib/sketch';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMeasure } from '@/hooks/useMeasure';
+import { useMotion } from '@/hooks/useMotion';
+import { useSvgId } from '@/hooks/useSvgId';
+import { gsap } from '@/lib/gsap';
+import { noteArrow, seeded, shapePaths } from '@/lib/sketch';
 import { cn } from '@/lib/utils';
-
-type Shape = {
-  kind: SketchKind;
-  rect: Rect;
-  paths: string[];
-  note?: { x: number; y: number; text: string; arrow: string };
-};
-
-type SketchProps = {
-  children: ReactNode;
-  className?: string;
-  /** `load` draws once after page load (hero), `scroll` ties drawing to the scroll position. */
-  mode?: 'scroll' | 'load';
-  /** Horizontal scroll tween that moves this sketch (pinned horizontal sections). */
-  containerAnimation?: gsap.core.Animation | null;
-  seed?: number;
-};
+import type { SketchKind, SketchProps, SketchShape, SketchTimelineOptions } from '@/types';
 
 /** Final opacity of the sketch strokes once the real element is shown. */
 const RESTING_OPACITY: Record<SketchKind, number> = {
@@ -31,12 +18,93 @@ const RESTING_OPACITY: Record<SketchKind, number> = {
   text: 0,
 };
 
+/** Sketch notes are only drawn from this width up. */
+const NOTES_QUERY = '(min-width: 768px)';
+
 const KINDS: SketchKind[] = ['box', 'image', 'text', 'circle', 'line'];
 
 declare global {
   interface Window {
     __sketchReady?: boolean;
   }
+}
+
+/**
+ * Timeline of one sketch target: draw the wireframe strokes (and note), then reveal the real
+ * element with a clip-path wipe. In `load` mode the element stays visible and only the
+ * wireframe is drawn over it, so the hero paints immediately.
+ */
+function sketchTimeline({
+  target,
+  group,
+  kind,
+  index,
+  mode,
+  containerAnimation,
+}: SketchTimelineOptions) {
+  const onLoad = mode === 'load';
+  const horizontal = Boolean(containerAnimation);
+  const strokes = group.querySelectorAll('[data-stroke]');
+  const note = group.querySelectorAll('[data-note-text]');
+  const noteArrowPath = group.querySelectorAll('[data-note-arrow]');
+  const hatch = group.querySelectorAll('[data-hatch]');
+
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    delay: onLoad ? 0.25 + index * 0.12 : 0,
+    scrollTrigger: onLoad
+      ? undefined
+      : {
+          trigger: target,
+          containerAnimation: containerAnimation ?? undefined,
+          start: horizontal ? 'left 92%' : 'top 90%',
+          end: horizontal ? 'left 50%' : 'clamp(top 48%)',
+          scrub: 0.6,
+        },
+  });
+
+  tl.set(group, { autoAlpha: 1 }, 0).fromTo(
+    strokes,
+    { drawSVG: '0%' },
+    {
+      drawSVG: '100%',
+      duration: onLoad ? 0.5 : 1,
+      stagger: onLoad ? 0.08 : 0.15,
+      ease: onLoad ? 'power1.inOut' : 'none',
+    },
+    0,
+  );
+  tl.addLabel('reveal');
+
+  if (note.length) {
+    tl.fromTo(note, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 0.1);
+    tl.fromTo(noteArrowPath, { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.4 }, 0.3);
+  }
+  if (hatch.length) {
+    tl.fromTo(hatch, { opacity: 0 }, { opacity: 0.55, duration: 0.3 }, 'reveal-=0.2');
+    tl.to(hatch, { opacity: 0, duration: 0.3 }, 'reveal+=0.1');
+  }
+
+  if (!onLoad) {
+    const fromLeft = index % 2 === 0;
+    tl.fromTo(
+      target,
+      {
+        autoAlpha: 1,
+        clipPath: fromLeft ? 'inset(-60px 100% -60px -60px)' : 'inset(-60px -60px 100% -60px)',
+      },
+      { clipPath: 'inset(-60px -60px -60px -60px)', duration: 0.9, ease: 'power2.inOut' },
+      'reveal',
+    );
+  }
+
+  // the wireframe settles into a faint trace
+  tl.to(
+    strokes,
+    { opacity: RESTING_OPACITY[kind], duration: 0.5 },
+    onLoad ? 'reveal+=0.2' : '<0.3',
+  );
+  if (noteArrowPath.length) tl.to(noteArrowPath, { opacity: 0.55, duration: 0.5 }, '<');
 }
 
 /**
@@ -51,8 +119,8 @@ export default function Sketch({
   seed = 1,
 }: SketchProps) {
   const root = useRef<HTMLDivElement>(null);
-  const hatchId = `hatch${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
-  const [shapes, setShapes] = useState<Shape[]>([]);
+  const hatchId = useSvgId('hatch');
+  const [shapes, setShapes] = useState<SketchShape[]>([]);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
   const targets = useCallback((): HTMLElement[] => {
@@ -67,7 +135,9 @@ export default function Sketch({
     const el = root.current;
     if (!el) return;
     const base = el.getBoundingClientRect();
-    const next = targets().map((t, i): Shape => {
+    // notes need room next to the element; on narrow screens they would cover the content
+    const showNotes = window.matchMedia(NOTES_QUERY).matches;
+    const next = targets().map((t, i): SketchShape => {
       const r = t.getBoundingClientRect();
       const rect = { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height };
       const kindAttr = t.dataset.sketch as SketchKind;
@@ -75,9 +145,9 @@ export default function Sketch({
       const style = getComputedStyle(t);
       const lh = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.3 || 24;
       const rand = seeded(seed * 7919 + i * 131 + 17);
-      const shape: Shape = { kind, rect, paths: shapePaths(kind, rect, rand, lh) };
+      const shape: SketchShape = { kind, rect, paths: shapePaths(kind, rect, rand, lh) };
       const text = t.dataset.note;
-      if (text) {
+      if (text && showNotes) {
         const nx = rect.x + 6;
         const ny = Math.max(rect.y - 14, 16);
         const textW = text.length * 8.2;
@@ -94,168 +164,53 @@ export default function Sketch({
     setShapes(next);
   }, [seed, targets]);
 
+  // the hero measures right away, all other sections once they come close to the viewport
+  useMeasure(root, measure, { lazy: mode === 'scroll' });
+
+  // lets the boot script know that hydration worked (see layout.tsx)
   useEffect(() => {
     window.__sketchReady = true;
-    const el = root.current;
-    if (!el) return;
-    let frame = 0;
-    let last = '';
-    let active = false;
-    const schedule = () => {
-      if (!active) return;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const r = el.getBoundingClientRect();
-        const key = `${Math.round(r.width)}x${Math.round(r.height)}`;
-        if (key === last) return;
-        last = key;
-        measure();
-      });
-    };
-    const ro = new ResizeObserver(schedule);
-    const start = () => {
-      if (active) return;
-      active = true;
-      ro.observe(el);
-      schedule();
-    };
+  }, []);
 
-    // The hero measures right away; every other section only once it comes close to the
-    // viewport, so the initial load does not lay out and animate the whole page at once.
-    let io: IntersectionObserver | undefined;
-    let idle = 0;
-    if (mode === 'load') {
-      start();
-    } else {
-      io = new IntersectionObserver(
-        entries => {
-          if (entries.some(e => e.isIntersecting)) {
-            io?.disconnect();
-            // wait for an idle moment so the measuring never competes with the first render
-            if ('requestIdleCallback' in window)
-              idle = requestIdleCallback(start, { timeout: 600 });
-            else start();
-          }
-        },
-        { rootMargin: '120% 0px 120% 0px' },
-      );
-      io.observe(el.closest('section') ?? el);
-    }
-
-    document.fonts?.ready.then(() => {
-      last = '';
-      schedule();
-    });
-    return () => {
-      io?.disconnect();
-      if (idle) cancelIdleCallback(idle);
-      ro.disconnect();
-      cancelAnimationFrame(frame);
+  /** the sketch targets and their stroke groups, once both are rendered and match up */
+  const layers = () => {
+    const els = targets();
+    const svg = root.current?.querySelector('svg[data-sketch-layer]');
+    if (!svg || !shapes.length || shapes.length !== els.length) return null;
+    return {
+      els,
+      groups: gsap.utils.toArray<SVGGElement>(svg.querySelectorAll('[data-sketch-group]')),
     };
-  }, [measure, mode]);
+  };
 
-  useGSAP(
+  useMotion(
     () => {
-      const els = targets();
-      if (!shapes.length || shapes.length !== els.length) return;
-      const svg = root.current?.querySelector('svg[data-sketch-layer]');
-      if (!svg) return;
-      const groups = gsap.utils.toArray<SVGGElement>(
-        svg.querySelectorAll('[data-sketch-group]'),
-      );
-      const horizontal = Boolean(containerAnimation);
-      const mm = gsap.matchMedia();
-
-      mm.add(MOTION_OK, () => {
-        els.forEach((target, i) => {
-          const group = groups[i];
-          if (!group) return;
-          const kind = shapes[i].kind;
-          const strokes = group.querySelectorAll('[data-stroke]');
-          const note = group.querySelectorAll('[data-note-text]');
-          const noteArrowPath = group.querySelectorAll('[data-note-arrow]');
-          const hatch = group.querySelectorAll('[data-hatch]');
-          const fromLeft = i % 2 === 0;
-
-          const tl = gsap.timeline({
-            defaults: { ease: 'none' },
-            delay: mode === 'load' ? 0.25 + i * 0.12 : 0,
-            scrollTrigger:
-              mode === 'load'
-                ? undefined
-                : {
-                    trigger: target,
-                    containerAnimation: containerAnimation ?? undefined,
-                    start: horizontal ? 'left 92%' : 'top 90%',
-                    end: horizontal ? 'left 50%' : 'clamp(top 48%)',
-                    scrub: 0.6,
-                  },
-          });
-
-          tl.set(group, { autoAlpha: 1 }, 0).fromTo(
-            strokes,
-            { drawSVG: '0%' },
-            {
-              drawSVG: '100%',
-              duration: mode === 'load' ? 0.5 : 1,
-              stagger: mode === 'load' ? 0.08 : 0.15,
-              ease: mode === 'load' ? 'power1.inOut' : 'none',
-            },
-            0,
-          );
-          tl.addLabel('reveal');
-          if (note.length) {
-            tl.fromTo(
-              note,
-              { autoAlpha: 0, y: 6 },
-              { autoAlpha: 1, y: 0, duration: 0.4 },
-              0.1,
-            );
-            tl.fromTo(
-              noteArrowPath,
-              { drawSVG: '0%' },
-              { drawSVG: '100%', duration: 0.4 },
-              0.3,
-            );
-          }
-          if (hatch.length) {
-            tl.fromTo(hatch, { opacity: 0 }, { opacity: 0.55, duration: 0.3 }, 'reveal-=0.2');
-            tl.to(hatch, { opacity: 0, duration: 0.3 }, 'reveal+=0.1');
-          }
-          if (mode === 'load') {
-            // above the fold the real content is visible from the first paint (good LCP);
-            // the wireframe is drawn over it and then settles
-            tl.to(strokes, { opacity: RESTING_OPACITY[kind], duration: 0.6 }, 'reveal+=0.2');
-            if (noteArrowPath.length)
-              tl.to(noteArrowPath, { opacity: 0.55, duration: 0.5 }, '<');
-            return;
-          }
-          tl.fromTo(
+      const found = layers();
+      found?.els.forEach((target, i) => {
+        const group = found.groups[i];
+        if (group)
+          sketchTimeline({
             target,
-            {
-              autoAlpha: 1,
-              clipPath: fromLeft
-                ? 'inset(-60px 100% -60px -60px)'
-                : 'inset(-60px -60px 100% -60px)',
-            },
-            {
-              clipPath: 'inset(-60px -60px -60px -60px)',
-              duration: 0.9,
-              ease: 'power2.inOut',
-            },
-            'reveal',
-          ).to(strokes, { opacity: RESTING_OPACITY[kind], duration: 0.5 }, '<0.3');
-          if (noteArrowPath.length)
-            tl.to(noteArrowPath, { opacity: 0.55, duration: 0.5 }, '<');
-        });
-      });
-
-      mm.add(MOTION_REDUCED, () => {
-        gsap.set(els, { autoAlpha: 1 });
-        gsap.set(groups, { autoAlpha: 0.2 });
+            group,
+            kind: shapes[i].kind,
+            index: i,
+            mode,
+            containerAnimation,
+          });
       });
     },
-    { scope: root, dependencies: [shapes, containerAnimation, mode], revertOnUpdate: true },
+    {
+      scope: root,
+      dependencies: [shapes, containerAnimation, mode],
+      revertOnUpdate: true,
+      // reduced motion: real content right away, wireframe only as a faint trace
+      reduced: () => {
+        const found = layers();
+        if (!found) return;
+        gsap.set(found.els, { autoAlpha: 1 });
+        gsap.set(found.groups, { autoAlpha: 0.2 });
+      },
+    },
   );
 
   return (

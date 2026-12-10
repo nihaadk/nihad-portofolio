@@ -1,40 +1,20 @@
 import { cn } from '@/lib/utils';
-
-type SectionHeadingProps = {
-  index: string;
-  kicker: string;
-  title: string;
-  /** word of the title that gets the accent colour */
-  highlight?: string;
-  note?: string;
-  id?: string;
-  className?: string;
-};
+import type { SectionHeadingProps } from '@/types';
+import SectionEyebrow from './SectionEyebrow';
 
 /** Large section title, drawn as a wireframe first (needs a surrounding Sketch). */
-export default function SectionHeading({
-  index,
-  kicker,
-  title,
-  highlight,
-  note,
-  id,
-  className,
-}: SectionHeadingProps) {
+export default function SectionHeading({ content, titleId, className }: SectionHeadingProps) {
+  const { index, kicker, title, highlight, note } = content;
   return (
     <div className={cn('mb-14', className)}>
-      <p
-        data-sketch="line"
-        className="eyebrow mb-8 flex flex-wrap items-center gap-x-4 gap-y-2"
-      >
-        <span className="text-accent">{index}</span>
-        <span>{kicker}</span>
-      </p>
+      <SectionEyebrow index={index} className="mb-8">
+        {kicker}
+      </SectionEyebrow>
       <h2
-        id={id}
+        id={titleId}
         data-sketch="box"
         data-note={note}
-        className="max-w-5xl text-[clamp(2.6rem,7vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.04em]"
+        className="max-w-5xl text-[min(9.5vw,clamp(2.6rem,7vw,6.5rem))] font-semibold leading-[0.95] tracking-[-0.04em]"
       >
         {title.split(' ').map((word, i) => (
           <span

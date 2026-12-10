@@ -1,9 +1,10 @@
 'use client';
 
 import { useRef } from 'react';
-import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from '@/lib/gsap';
-
-export type IllustrationKind = 'web' | 'ux' | 'architecture' | 'ai';
+import { useMotion } from '@/hooks/useMotion';
+import { gsap, ScrollTrigger } from '@/lib/gsap';
+import { COLORS } from '@/lib/theme';
+import type { IllustrationKind, ServiceIllustrationProps } from '@/types';
 
 /*
   Small looping line illustrations, one per service. Angular, monoline,
@@ -132,7 +133,7 @@ function Ai() {
 
 const ART = { web: Web, ux: Ux, architecture: Architecture, ai: Ai };
 
-const ACCENT = '#c38f6e';
+const ACCENT = COLORS.accent;
 
 function buildTimeline(kind: IllustrationKind, root: SVGSVGElement) {
   const q = gsap.utils.selector(root);
@@ -212,23 +213,20 @@ function buildTimeline(kind: IllustrationKind, root: SVGSVGElement) {
   return tl;
 }
 
-export default function ServiceIllustration({ kind }: { kind: IllustrationKind }) {
+export default function ServiceIllustration({ kind }: ServiceIllustrationProps) {
   const scope = useRef<SVGSVGElement>(null);
   const Art = ART[kind];
 
-  useGSAP(
+  // the loop only plays while the illustration is on screen
+  useMotion(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
-        if (!scope.current) return;
-        const tl = buildTimeline(kind, scope.current);
-        const st = ScrollTrigger.create({
-          trigger: scope.current,
-          start: 'top bottom',
-          end: 'bottom top',
-          onToggle: self => (self.isActive ? tl.play() : tl.pause()),
-        });
-        return () => st.kill();
+      if (!scope.current) return;
+      const tl = buildTimeline(kind, scope.current);
+      ScrollTrigger.create({
+        trigger: scope.current,
+        start: 'top bottom',
+        end: 'bottom top',
+        onToggle: self => (self.isActive ? tl.play() : tl.pause()),
       });
     },
     { scope },

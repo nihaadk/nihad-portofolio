@@ -1,9 +1,6 @@
-export type NavItem = {
-  name: string;
-  id: string;
-};
+import type { NavItem } from '@/types';
 
-export const LINKS: NavItem[] = [
+export const NAV_LINKS: NavItem[] = [
   { name: 'home', id: 'home' },
   { name: 'about', id: 'about' },
   { name: 'services', id: 'services' },
@@ -12,3 +9,5 @@ export const LINKS: NavItem[] = [
   { name: 'work', id: 'work' },
   { name: 'contact', id: 'contact' },
 ];
+
+export const NAV_SECTION_IDS = NAV_LINKS.map(link => link.id);

@@ -41,6 +41,7 @@ const sheetVariants = cva(
         left: 'inset-y-0 left-0 h-full w-3/4 border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-sm',
         right:
           'inset-y-0 right-0 h-full w-3/4 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm',
+        full: 'inset-0 h-dvh w-full data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top',
       },
     },
     defaultVariants: {
@@ -66,8 +67,8 @@ const SheetContent = React.forwardRef<
       {...props}
     >
       {children}
-      <SheetPrimitive.Close className="absolute right-8 top-8 transition-opacity">
-        <IoMdClose className="text-2xl text-fg" aria-hidden="true" />
+      <SheetPrimitive.Close className="absolute top-4 right-5 grid h-10 w-10 place-items-center border border-line transition-colors hover:border-accent">
+        <IoMdClose className="text-xl text-fg" aria-hidden="true" />
         <span className="sr-only">Close</span>
       </SheetPrimitive.Close>
     </SheetPrimitive.Content>

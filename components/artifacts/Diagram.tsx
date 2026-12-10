@@ -1,30 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { gsap, MOTION_OK, MOTION_REDUCED, useGSAP } from '@/lib/gsap';
+import { useCallback, useRef, useState } from 'react';
+import { useMeasure } from '@/hooks/useMeasure';
+import { useMotion } from '@/hooks/useMotion';
+import { useSvgId } from '@/hooks/useSvgId';
+import { gsap } from '@/lib/gsap';
+import { round1 as r1 } from '@/lib/math';
 import { seeded } from '@/lib/sketch';
 import { cn } from '@/lib/utils';
-
-export type DiagramEdge = {
-  from: string;
-  to: string;
-  label?: string;
-  dashed?: boolean;
-  /** draw the edge as an arc above the nodes (for loops back), in px */
-  arc?: number;
-};
-
-type Box = { x: number; y: number; w: number; h: number };
-type DrawnEdge = {
-  d: string;
-  head: string;
-  label?: string;
-  lx: number;
-  ly: number;
-  dashed?: boolean;
-};
-
-const r1 = (n: number) => Math.round(n * 10) / 10;
+import type { DiagramEdge, DiagramProps, DrawnEdge, Rand, Rect } from '@/types';
 
 function arrowHead(x: number, y: number, angle: number) {
   const s = 10;
@@ -33,7 +17,7 @@ function arrowHead(x: number, y: number, angle: number) {
   return `M${r1(x + Math.cos(a1) * s)},${r1(y + Math.sin(a1) * s)} L${r1(x)},${r1(y)} L${r1(x + Math.cos(a2) * s)},${r1(y + Math.sin(a2) * s)}`;
 }
 
-function route(a: Box, b: Box, edge: DiagramEdge, rand: () => number): DrawnEdge {
+function route(a: Rect, b: Rect, edge: DiagramEdge, rand: Rand): DrawnEdge {
   const wob = () => (rand() * 2 - 1) * 6;
   const gap = 8;
   if (edge.arc) {
@@ -96,14 +80,9 @@ export default function Diagram({
   children,
   className,
   minWidth = 1024,
-}: {
-  edges: DiagramEdge[];
-  children: ReactNode;
-  className?: string;
-  minWidth?: number;
-}) {
+}: DiagramProps) {
   const root = useRef<HTMLDivElement>(null);
-  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const maskId = useSvgId('edge');
   const [drawn, setDrawn] = useState<DrawnEdge[]>([]);
 
   const measure = useCallback(() => {
@@ -114,7 +93,7 @@ export default function Diagram({
       return;
     }
     const base = el.getBoundingClientRect();
-    const boxes = new Map<string, Box>();
+    const boxes = new Map<string, Rect>();
     el.querySelectorAll<HTMLElement>('[data-node]').forEach(n => {
       const r = n.getBoundingClientRect();
       boxes.set(n.dataset.node!, {
@@ -133,50 +112,32 @@ export default function Diagram({
     setDrawn(next);
   }, [edges, minWidth]);
 
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    let frame = 0;
-    const schedule = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(measure);
-    };
-    const ro = new ResizeObserver(schedule);
-    ro.observe(el);
-    document.fonts?.ready.then(schedule);
-    return () => {
-      ro.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, [measure]);
+  useMeasure(root, measure, { lazy: true });
 
-  useGSAP(
+  // connectors are drawn one after another while the diagram scrolls through the viewport
+  useMotion(
     () => {
       if (!drawn.length) return;
-      const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
-        const tl = gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: {
-            trigger: root.current,
-            start: 'top 65%',
-            end: 'clamp(bottom 75%)',
-            scrub: 0.6,
-          },
-        });
-        gsap.utils.toArray<SVGGElement>('[data-edge]').forEach((g, i) => {
-          const at = i * 0.6;
-          const line = g.querySelector('[data-edge-line]');
-          const head = g.querySelector('[data-edge-head]');
-          const label = g.querySelector('[data-edge-label]');
-          if (line) tl.fromTo(line, { drawSVG: '0%' }, { drawSVG: '100%', duration: 1 }, at);
-          if (head)
-            tl.fromTo(head, { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.2 }, at + 1);
-          if (label)
-            tl.fromTo(label, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, at + 0.6);
-        });
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: root.current,
+          start: 'top 65%',
+          end: 'clamp(bottom 75%)',
+          scrub: 0.6,
+        },
       });
-      mm.add(MOTION_REDUCED, () => {});
+      gsap.utils.toArray<SVGGElement>('[data-edge]').forEach((g, i) => {
+        const at = i * 0.6;
+        const line = g.querySelector('[data-edge-line]');
+        const head = g.querySelector('[data-edge-head]');
+        const label = g.querySelector('[data-edge-label]');
+        if (line) tl.fromTo(line, { drawSVG: '0%' }, { drawSVG: '100%', duration: 1 }, at);
+        if (head)
+          tl.fromTo(head, { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.2 }, at + 1);
+        if (label)
+          tl.fromTo(label, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, at + 0.6);
+      });
     },
     { scope: root, dependencies: [drawn], revertOnUpdate: true },
   );
@@ -194,7 +155,7 @@ export default function Diagram({
             <g key={i} data-edge="">
               {/* the mask is what gets drawn, so dashed lines keep their dashes */}
               <mask
-                id={`edge-${uid}-${i}`}
+                id={`${maskId}-${i}`}
                 maskUnits="userSpaceOnUse"
                 x="-50%"
                 y="-50%"
@@ -205,7 +166,7 @@ export default function Diagram({
               </mask>
               <path
                 d={e.d}
-                mask={`url(#edge-${uid}-${i})`}
+                mask={`url(#${maskId}-${i})`}
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.8"

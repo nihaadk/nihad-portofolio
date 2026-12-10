@@ -7,6 +7,7 @@ import Services from '@/components/sections/Services';
 import Process from '@/components/sections/Process';
 import Architecture from '@/components/sections/Architecture';
 import Experience from '@/components/sections/Experience';
+import Recommendations from '@/components/sections/Recommendations';
 import Skills from '@/components/sections/Skills';
 import Work from '@/components/sections/Work';
 import Contact from '@/components/sections/Contact';
@@ -23,6 +24,7 @@ export default function Home() {
       <Process />
       <Architecture />
       <Experience />
+      <Recommendations />
       <Skills />
       <Work />
       <Social />

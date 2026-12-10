@@ -10,17 +10,17 @@ export function useActiveSection(ids: string[]): string {
   useEffect(() => {
     const sections = key
       .split(',')
-      .map((id) => document.getElementById(id))
+      .map(id => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el));
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
+      entries => {
+        entries.forEach(entry => {
           if (entry.isIntersecting) setActive(entry.target.id);
         });
       },
       { rootMargin: '-45% 0px -50% 0px' },
     );
-    sections.forEach((s) => observer.observe(s));
+    sections.forEach(s => observer.observe(s));
     return () => observer.disconnect();
   }, [key]);
 

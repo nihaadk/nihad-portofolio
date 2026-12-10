@@ -3,12 +3,11 @@
  * Every shape returns several path strings so the strokes can be drawn one after another.
  */
 
-export type SketchKind = 'box' | 'image' | 'text' | 'circle' | 'line';
-
-export type Rect = { x: number; y: number; w: number; h: number };
+import { round1 as r1 } from '@/lib/math';
+import type { Rand, Rect, SketchKind } from '@/types';
 
 /** Small deterministic PRNG so server-free re-measures keep the same wobble. */
-export function seeded(seed: number) {
+export function seeded(seed: number): Rand {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -19,10 +18,7 @@ export function seeded(seed: number) {
   };
 }
 
-type Rand = () => number;
-
 const jitter = (rand: Rand, amount: number) => (rand() * 2 - 1) * amount;
-const r1 = (n: number) => Math.round(n * 10) / 10;
 
 /** A slightly bowed line with overshooting ends, like a quick pencil stroke. */
 export function roughLine(x1: number, y1: number, x2: number, y2: number, rand: Rand): string {

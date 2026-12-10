@@ -33,6 +33,8 @@ HTML, CSS, JavaScript, TypeScript, Angular, NgRx, Ionic, React, Next.js, NestJS,
 
 ## Projects
 - ZHprivateTax (Emineo AG): online tax return of the Canton of Zurich, Angular, TypeScript - https://zhp.services.zh.ch/app/ZHprivateTax2025/#/demo/home
+- Motor Vehicle Premium Calculator (Zurich Insurance): online car insurance premium calculator, Angular, Angular Material, NgRx Store, Sitecore CMS - https://www.zurich.ch/de/praemienrechner/autoversicherung-berechnen
+- SME Premium Calculator (Zurich Insurance): premium calculator for business insurance, Angular, Angular Material, NgRx Store, Sitecore CMS - https://www.zurich.ch/de/praemienrechner/firmenkunden-versicherungen
 - HMI Dashboard (Hapa / Optimate): Angular.JS, WebSocket - https://www.hapa.ch/en/solutions/product/web-40-5d
 - Drittmeldung.ch (Emineo AG): Angular, RxJS, Angular Material - https://Drittmeldung.ch/
 - Fine Calculator: Angular, SignalStore, daisyUI - https://github.com/nihaadk/fine-calculator
