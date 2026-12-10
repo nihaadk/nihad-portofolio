@@ -1,102 +1,153 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *));
+/*
+  Three colours only, from the "Very Muted Earth" palette: a dark brown background
+  (derived from Autumn Brown), Ivory Silk text and Tender Brown as the accent.
+  Dark only: dark background, light text, accent for emphasis.
+  Every other shade is one of these three with transparency.
+*/
+:root {
+  --bg: #1a130e;
+  --fg: #e4d5c5;
+  --accent: #c38f6e;
+  color-scheme: dark;
+}
 
-@utility container {
-  margin-inline: auto;
-  padding-inline: 15px;
-  @media (width >= --theme(--breakpoint-sm)) {
-    max-width: none;
-  }
-  @media (width >= 640px) {
-    max-width: 640px;
-  }
-  @media (width >= 768px) {
-    max-width: 768px;
-  }
-  @media (width >= 960px) {
-    max-width: 960px;
-  }
-  @media (width >= 1200px) {
-    max-width: 1200px;
-  }
+:root {
+  --muted: color-mix(in oklab, var(--fg) 64%, transparent);
+  --line: color-mix(in oklab, var(--fg) 12%, transparent);
+  --surface: color-mix(in oklab, var(--fg) 4%, var(--bg));
+  --surface-2: color-mix(in oklab, var(--fg) 8%, var(--bg));
+  --sketch: color-mix(in oklab, var(--fg) 55%, transparent);
 }
 
 @theme {
   --font-*: initial;
-
-  --color-primary: #1a237e;
-  --color-primary-light: #232fa8;
-
-  --color-accent: #c6ff00;
-  --color-accent-hover: #d7ff4d;
-
-  --animate-accordion-down: accordion-down 0.2s ease-out;
-  --animate-accordion-up: accordion-up 0.2s ease-out;
-
-  @keyframes accordion-down {
-    from {
-      height: 0;
-    }
-    to {
-      height: var(--radix-accordion-content-height);
-    }
-  }
-  @keyframes accordion-up {
-    from {
-      height: var(--radix-accordion-content-height);
-    }
-    to {
-      height: 0;
-    }
-  }
 }
 
 @theme inline {
-  --font-primary: var(--font-mono);
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-display: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-sketch: var(--sketch);
+
+  /* the code windows are always dark, in both themes */
+  --color-night: #1a130e;
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+@utility container {
+  margin-inline: auto;
+  padding-inline: 20px;
+  width: 100%;
+  max-width: 1320px;
+}
 
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
 @layer base {
   *,
   ::after,
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--line);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+    overflow-x: clip;
+    line-height: 1.6;
+    background-image:
+      radial-gradient(
+        60rem 40rem at 85% -10%,
+        color-mix(in oklab, var(--accent) 22%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(
+        to right,
+        color-mix(in oklab, var(--fg) 4%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--fg) 4%, transparent) 1px,
+        transparent 1px
+      );
+    background-size:
+      100% 100%,
+      88px 88px,
+      88px 88px;
+    background-repeat: no-repeat, repeat, repeat;
+    transition:
+      background-color 0.4s ease,
+      color 0.4s ease;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
   }
 }
 
-@layer base {
-  body {
-    @apply font-primary bg-primary text-white leading-loose;
+@layer components {
+  /* Before GSAP takes over, sketch targets stay hidden (class set by an inline script). */
+  .sk-js [data-sketch],
+  .sk-js .sk-group,
+  .sk-js .kw-draw {
+    visibility: hidden;
+    opacity: 0;
   }
 
-  .h1 {
-    @apply text-[48px] xl:text-[80px] leading-[1.1] font-semibold;
+  /* above the fold (hero) the content is never hidden: it is the LCP element */
+  .sk-js [data-sketch-mode='load'] [data-sketch] {
+    visibility: visible;
+    opacity: 1;
   }
 
-  .h2 {
-    @apply text-[36px] xl:text-[48px] leading-[1.1] font-semibold;
+  /* the custom cursor replaces the native one (class set by CustomCursor) */
+  .has-cursor,
+  .has-cursor * {
+    cursor: none !important;
   }
 
-  .h3 {
-    @apply text-[20px] xl:text-[24px] leading-[1.1] font-semibold;
+  .card {
+    @apply border border-line bg-surface transition-colors duration-300;
   }
 
-  .text-outline {
-    -webkit-text-stroke: 3px #ffffff;
+  .card-hover:hover {
+    border-color: var(--accent);
   }
 
-  .text-outline-hover {
-    -webkit-text-stroke: 3px #c6ff00;
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.15em] transition-all duration-300;
+  }
+
+  .btn-accent {
+    @apply border border-accent bg-accent text-bg hover:bg-transparent hover:text-accent;
+  }
+
+  .btn-ghost {
+    @apply border border-line text-fg hover:border-accent hover:text-accent;
+  }
+
+  .eyebrow {
+    @apply font-mono text-xs uppercase tracking-[0.2em] text-muted;
   }
 }

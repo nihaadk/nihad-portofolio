@@ -10,18 +10,21 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { usePathname } from 'next/navigation';
-import { CiMenuFries } from 'react-icons/ci';
+import { Menu } from 'lucide-react';
 import { LINKS } from '@/utils/nav.util';
-import Link from 'next/link';
 import { CONTACT_EMAIL } from '@/lib/site';
+import { useActiveSection } from '@/hooks/useActiveSection';
+import { cn } from '@/lib/utils';
 
 const MobileNav = (): ReactElement => {
-  const pathname = usePathname();
+  const active = useActiveSection(LINKS.map(l => l.id));
   return (
     <Sheet>
-      <SheetTrigger className="flex justify-center items-center" aria-label="Open menu">
-        <CiMenuFries className="text-[32px] text-accent" aria-hidden="true" />
+      <SheetTrigger
+        className="grid h-10 w-10 place-items-center border border-line text-fg transition-colors hover:border-accent"
+        aria-label="Open menu"
+      >
+        <Menu className="h-5 w-5" aria-hidden="true" />
       </SheetTrigger>
       <SheetContent className="flex flex-col">
         <SheetHeader>
@@ -29,36 +32,26 @@ const MobileNav = (): ReactElement => {
           <SheetDescription className="sr-only">Site navigation</SheetDescription>
         </SheetHeader>
 
-        <div className="mt-32 mb-40 text-center text-2xl">
-          <SheetClose asChild>
-            <Link href="/" aria-label="Home page">
-              <span className="block text-4xl font-semibold">
-                Nihad <span className="text-accent">#</span>
-              </span>
-            </Link>
-          </SheetClose>
-        </div>
-        <nav className="flex flex-col justify-center items-center gap-8">
+        <p className="eyebrow mt-16">Navigate</p>
+        <nav aria-label="Mobile" className="mt-6 flex flex-col gap-2">
           {LINKS.map((link, index) => (
-            <SheetClose key={index} asChild>
-              <Link
-                aria-label={link.name}
-                href={link.path}
-                className={`${
-                  link.path === pathname && 'text-accent border-b-2 border-accent'
-                } text-xl capitalize hover:text-accent transition-all`}
+            <SheetClose key={link.id} asChild>
+              <a
+                href={`#${link.id}`}
+                className={cn(
+                  'flex items-baseline gap-4 text-4xl font-semibold capitalize tracking-tight transition-colors hover:text-accent',
+                  active === link.id ? 'text-accent' : 'text-fg',
+                )}
               >
+                <span className="font-mono text-xs text-muted">0{index + 1}</span>
                 {link.name}
-              </Link>
+              </a>
             </SheetClose>
           ))}
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="text-xl hover:text-accent transition-all"
-          >
-            Hire me
-          </a>
         </nav>
+        <a href={`mailto:${CONTACT_EMAIL}`} className="btn btn-accent mt-auto">
+          Hire me
+        </a>
       </SheetContent>
     </Sheet>
   );

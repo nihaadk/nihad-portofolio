@@ -1,16 +1,36 @@
-import type { Metadata } from 'next';
-import { JetBrains_Mono } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
+import CustomCursor from '@/components/CustomCursor';
 import Header from '@/components/Header';
-import PageTransition from '@/components/PageTransition';
-import StairTransition from '@/components/StairTransition';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, SOCIAL_PROFILES } from '@/lib/site';
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+  SOCIAL_PROFILES,
+} from '@/lib/site';
 
-const mono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['100', '200', '300', '400', '500', '600', '700', '800'],
-  variable: '--font-mono',
+const sans = Geist({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-geist',
 });
+
+const mono = Geist_Mono({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-geist-mono',
+});
+
+export const viewport: Viewport = {
+  themeColor: '#1a130e',
+  colorScheme: 'dark',
+};
+
+/**
+ * Hides sketch targets before hydration so they can be drawn first.
+ * Skipped for reduced motion; removed again if the page never hydrates.
+ */
+const sketchBootScript = `(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var d=document.documentElement;d.classList.add('sk-js');setTimeout(function(){if(!window.__sketchReady)d.classList.remove('sk-js')},5000)}catch(e){}})()`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -29,6 +49,8 @@ export const metadata: Metadata = {
     'Next.js',
     'Java',
     'Spring Boot',
+    'Sitecore CMS',
+    'Strapi CMS',
     'Playwright',
     'AI-assisted development',
   ],
@@ -95,6 +117,8 @@ const jsonLd = {
         'NestJS',
         'Java',
         'Spring Boot',
+        'Sitecore CMS',
+        'Strapi CMS',
         'Playwright',
         'Claude',
         'AI-assisted development',
@@ -112,17 +136,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={mono.variable}>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: sketchBootScript }} />
+      </head>
+      <body>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <a
+          href="#main"
+          className="sr-only z-[60] bg-accent px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Skip to content
+        </a>
         <Header />
-        <StairTransition />
-        <PageTransition>
-          <main id="main">{children}</main>
-        </PageTransition>
+        <main id="main">{children}</main>
+        <CustomCursor />
       </body>
     </html>
   );

@@ -1,12 +1,16 @@
 # Nihad Kerić
 
-> Nihad Kerić is a Software Engineer based in Zurich, Switzerland, with over 8 years of experience, specialising in frontend development with solid backend knowledge. Quick learner who continuously researches new technologies and uses AI to develop faster while fully understanding the code. Slovenian citizen with work permits for the EU and Switzerland. Languages: Bosnian, Slovenian, English, German.
+> Nihad Kerić is a Software Engineer based in Zurich, Switzerland, with over 10 years of experience, specialising in frontend development with solid backend knowledge. Quick learner who continuously researches new technologies and uses AI to develop faster while fully understanding the code. Slovenian citizen with work permits for the EU and Switzerland. Languages: Bosnian, Slovenian, English, German.
 
 ## Pages
-- [Home](https://nihad-portofolio.vercel.app/): Introduction and social profiles
-- [Resume](https://nihad-portofolio.vercel.app/resume): Experience and skills
-- [Work](https://nihad-portofolio.vercel.app/work): Selected projects
-- [Services](https://nihad-portofolio.vercel.app/services): Web development, UI/UX & product design, software architecture & integrations, AI agents & automation
+The whole portfolio is one page with these sections:
+- [Home](https://nihad-portofolio.vercel.app/): Introduction (UI, UX, AI)
+- [About](https://nihad-portofolio.vercel.app/#about): Profile and industries worked in
+- [Services](https://nihad-portofolio.vercel.app/#services): Web development, UI/UX & product design, software architecture & integrations, AI agents & automation
+- [Resume](https://nihad-portofolio.vercel.app/#resume): Experience and skills
+- [Work](https://nihad-portofolio.vercel.app/#work): Selected projects
+- [Social](https://nihad-portofolio.vercel.app/#social): Social profiles
+- [Contact](https://nihad-portofolio.vercel.app/#contact)
 - Email: nihadkeric@gmail.com
 
 ## Experience
@@ -17,18 +21,21 @@
 - Project Manager, Slovenia Post (2017)
 - Software Engineer, Slovenia Post (2015 - 2017)
 
+## Industries
+Insurance, public sector, tax administration, banking, industrial machinery, postal & logistics
+
 ## Education
 - BSc Computer Science, University of Ljubljana (2012 - 2016)
 - Courses: Angular, Ionic, React, Next.js, Clean Code, TailwindCSS, Cypress, GitLab CI/CD, Kubernetes
 
 ## Skills
-HTML, CSS, JavaScript, TypeScript, Angular, NgRx, Ionic, React, Next.js, NestJS, Node.js, Java, Spring Boot, Playwright, Claude, Figma, Git, GitLab
+HTML, CSS, JavaScript, TypeScript, Angular, NgRx, Ionic, React, Next.js, NestJS, Node.js, Java, Spring Boot, Sitecore CMS, Strapi CMS, Playwright, Claude, Figma, Git, GitLab
 
 ## Projects
+- ZHprivateTax (Emineo AG): online tax return of the Canton of Zurich, Angular, TypeScript - https://zhp.services.zh.ch/app/ZHprivateTax2025/#/demo/home
 - HMI Dashboard (Hapa / Optimate): Angular.JS, WebSocket - https://www.hapa.ch/en/solutions/product/web-40-5d
 - Drittmeldung.ch (Emineo AG): Angular, RxJS, Angular Material - https://Drittmeldung.ch/
 - Fine Calculator: Angular, SignalStore, daisyUI - https://github.com/nihaadk/fine-calculator
-- This portfolio: Next.js, Tailwind CSS
 
 ## Profiles
 - [GitHub](https://github.com/nihaadk)
