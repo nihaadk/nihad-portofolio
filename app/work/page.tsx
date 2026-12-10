@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { BsArrowUpRight, BsGithub } from 'react-icons/bs';
 import { Swiper, SwiperSlide } from 'swiper/react';
+import type { Swiper as SwiperType } from 'swiper';
 import Image from 'next/image';
 import 'swiper/css';
 import SwiperSlideButtons from '@/components/SwiperSlideButtons';
@@ -17,7 +18,6 @@ const projects = [
     stack: [{ name: 'Angular' }, { name: 'daisyui' }, { name: 'SignalStore' }],
     image: '/assets/work/fineCalc.png',
     github: 'https://github.com/nihaadk/fine-calculator',
-    live: 'https://fine-calculator-n6wn64h6z-nihadk.vercel.app/',
   },
   {
     index: '02',
@@ -55,7 +55,7 @@ const projects = [
 const Work = () => {
   const [project, setProject] = useState(projects[0]);
 
-  const handleSlideChange = (swiper: any) => {
+  const handleSlideChange = (swiper: SwiperType) => {
     const currentIndex = swiper.activeIndex;
     setProject(projects[currentIndex]);
   };
@@ -69,7 +69,7 @@ const Work = () => {
       <div className="container mx-auto">
         <h1 className="sr-only">Projects by Nihad Kerić</h1>
         <div className="flex flex-col xl:flex-row xl:gap-[30px]">
-          <div className="w-full xl:w-[50%] xl:h-[460px] flex flex-col xl:justify-between order-2 xl:order-none">
+          <div className="w-full xl:w-[50%] xl:h-[460px] flex flex-col xl:justify-between order-2 xl:order-0">
             <div className="flex flex-col gap-[30px] h-[50%]">
               <div className="text-8xl leading-none font-extrabold text-transparent text-outline">
                 {project.index}
@@ -90,11 +90,13 @@ const Work = () => {
               <div className="border border-white/20"></div>
 
               <div className="flex items-center gap-4">
-                <LinkButton
-                  link={project.live}
-                  text="Live Project"
-                  icon={<BsArrowUpRight />}
-                />
+                {project.live && (
+                  <LinkButton
+                    link={project.live}
+                    text="Live Project"
+                    icon={<BsArrowUpRight />}
+                  />
+                )}
 
                 {project.github && (
                   <LinkButton
@@ -131,7 +133,7 @@ const Work = () => {
                 );
               })}
               <SwiperSlideButtons
-                containerStyles="flex gap-2 absolute right-0 bottom-[calc(50%_-_22px)] xl:bottom-0 z-20 w-full justify-between xl:w-max xl:justify-none"
+                containerStyles="flex gap-2 absolute right-0 bottom-[calc(50%-22px)] xl:bottom-0 z-20 w-full justify-between xl:w-max xl:justify-none"
                 buttonStyles="bg-accent hover:bg-accent-hover text-primary text-[22px] w-[44px] h-[44px] flex justify-center items-center transition-all"
               />
             </Swiper>
