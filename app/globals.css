@@ -2,15 +2,15 @@
 @import 'tw-animate-css';
 
 /*
-  Three colours only, from the "Very Muted Earth" palette: a dark brown background
-  (derived from Autumn Brown), Ivory Silk text and Tender Brown as the accent.
+  Three colours only, from the "Blueprint" palette: a deep navy background,
+  cool off-white text and orange as the accent.
   Dark only: dark background, light text, accent for emphasis.
   Every other shade is one of these three with transparency.
 */
 :root {
-  --bg: #1a130e;
-  --fg: #e4d5c5;
-  --accent: #c38f6e;
+  --bg: #0f1b2d;
+  --fg: #e6edf5;
+  --accent: #ff8a4c;
   color-scheme: dark;
 }
 
@@ -41,7 +41,7 @@
   --color-sketch: var(--sketch);
 
   /* the code windows are always dark, in both themes */
-  --color-night: #1a130e;
+  --color-night: #0f1b2d;
 }
 
 @utility container {
